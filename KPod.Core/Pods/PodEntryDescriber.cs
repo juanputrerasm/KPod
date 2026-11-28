@@ -25,12 +25,14 @@ public static class PodEntryDescriber
             "cl4" => "Ground box face textures layer 4",
             "cl5" => "Ground box face textures layer 5",
             "clr" => "Terrain color layer",
+            "cpx" => "Race rules (CP4 drag, Parallel or split checkpoint race)",
             "crs" => "LVL auxiliary resource",
             "def" => "Object placement definition",
             "dmo" => "Demo manifest",
             "gif" => "GIF image",
             "glt" => "Glow/light table",
             "grm" => "Terrain geometry data",
+            "gst" => "Time Attack ghost (CP4)",
             "fog" => "Fog density/color index",
             "jpeg" or "jpg" => "JPEG image",
             "json" => "JSON data",
@@ -57,15 +59,18 @@ public static class PodEntryDescriber
             "rtd" => "4x4 Evo terrain auxiliary grid",
             "smf" => "3D model file (4x4 Evo C3DModel)",
             "tif" or "tiff" => "TIFF image",
-            "veg" => "4x4 Evo vegetation placement",
+            "veg" => "Vegetation placement (4x4 Evo text, or CP4 binary)",
             "wat" => "4x4 Evo water material",
             "sdw" => "4x4 Evo shadow overlay grid",
             "sit" => "Track situation file",
             "si2" => "Track situation file (CommPatch 3+ engine)",
             "six" => "Track situation file (disabled)",
             "siy" => "Track situation file (CommPatch 3+ engine, disabled)",
-            "txv" => "Track version manifest",
+            "si3" => "Track situation file (track format version 6)",
+            "siz" => "Track situation file (track format version 6, disabled)",
+            "txv" => "Track version manifest (format, race rules, UI bitmaps)",
             "smk" => "Smacker video",
+            "srf" => "Surface mesh materials (CP4)",
             "tga" => HdArtMaps.Annotate("Targa image", name),
             "aai" => "Anti Alias information",
             "car" => "CPR Vehicle definition file",
@@ -86,7 +91,10 @@ public static class PodEntryDescriber
             "trx" => IsDataSubfolderEntry(name)
                 ? "CPR track definition file (disabled)"
                 : "Truck definition file (disabled)",
-            "trn" => "Tournament definition file",
+            "trn" => IsInFolder(name, "TOURNAMENTS")
+                ? "Tournament series preset (CP4)"
+                : "Tournament definition file",
+            "trs" => "Tournament season (CP4)",
             "ttx" => "CPR Race-track texture table",
             "txx" => "Traxx track file",
             "txp" => "Texture pattern library",
@@ -94,6 +102,8 @@ public static class PodEntryDescriber
             "tty" => "Texture data",
             "tvi" => "TRI video info",
             "wav" => "Wave audio file",
+            "wfl" => "Waterfall definitions (CP4)",
+            "wtr" => "Lake definitions (CP4)",
             "webp" => "WebP image",
             "lst" => "Response list file",
             "inf" => "Info report",
@@ -141,13 +151,21 @@ public static class PodEntryDescriber
     /// <summary>
     /// True when the entry lives under a <c>DATA</c> folder, which is how a CPR
     /// track definition is told apart from an MTM truck definition.
+    /// </summary>
+    private static bool IsDataSubfolderEntry(string entryName) => IsInFolder(entryName, "DATA");
+
+    /// <summary>
+    /// True when one of the entry's folders is named <paramref name="folder"/>, ignoring
+    /// case. A .TRN in <c>Tournaments\</c> is a Community Patch 4 series preset, one in
+    /// <c>TOURNEY\</c> the original game's tournament.
     ///
     /// <para>Scans the name in place rather than upper-casing and splitting it, which
     /// allocated three objects per call on a path that runs per entry.</para>
     /// </summary>
-    private static bool IsDataSubfolderEntry(string entryName)
+    private static bool IsInFolder(string entryName, string folder)
     {
         int start = 0;
+        int length = folder.Length;
         for (int i = 0; i < entryName.Length; i++)
         {
             char c = entryName[i];
@@ -158,8 +176,8 @@ public static class PodEntryDescriber
 
             // Only segments with a separator after them are folders, which is why
             // the scan stops at the last separator and never sees the file name.
-            if (i - start == 4
-                && string.Compare(entryName, start, "DATA", 0, 4, StringComparison.OrdinalIgnoreCase) == 0)
+            if (i - start == length
+                && string.Compare(entryName, start, folder, 0, length, StringComparison.OrdinalIgnoreCase) == 0)
             {
                 return true;
             }

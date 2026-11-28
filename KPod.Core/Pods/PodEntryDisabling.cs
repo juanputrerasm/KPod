@@ -4,9 +4,9 @@ namespace KPod.Core.Pods;
 /// CommPatch 26 hides a track or truck from the game by renaming it to an extension
 /// the engine does not recognise, and the engine passes over what it cannot read.
 ///
-/// <para>Nothing is deleted: <c>.TRK</c>, <c>.SIT</c> and <c>.SI2</c> become
-/// <c>.TRX</c>, <c>.SIX</c> and <c>.SIY</c>, and renaming them back restores the
-/// addon exactly as it was. Changing the status of a track pod can trigger the
+/// <para>Nothing is deleted: <c>.TRK</c>, <c>.SIT</c>, <c>.SI2</c> and <c>.SI3</c>
+/// become <c>.TRX</c>, <c>.SIX</c>, <c>.SIY</c> and <c>.SIZ</c>, and renaming them
+/// back restores the addon exactly as it was. Changing the status of a track pod can trigger the
 /// multiplayer <em>Different Version</em> message, which is why this is a rename
 /// rather than a removal.</para>
 /// </summary>
@@ -17,6 +17,7 @@ public static class PodEntryDisabling
         (".TRK", ".TRX"),
         (".SIT", ".SIX"),
         (".SI2", ".SIY"),
+        (".SI3", ".SIZ"),
     ];
 
     /// <summary>True when the entry is a track or truck the game currently reads.</summary>
@@ -49,7 +50,10 @@ public static class PodEntryDisabling
                 // The archive's own casing is kept: a pod written in lower case stays
                 // that way, which matters because the rename has to survive a
                 // round trip through the entry list unchanged in every other respect.
-                string replacement = char.IsLower(entry[entry.Length - 1]) ? to.ToLowerInvariant() : to;
+                // The extension's first letter decides, since .SI2 and .SI3 end in a digit.
+                string replacement = char.IsLower(entry[entry.Length - from.Length + 1])
+                    ? to.ToLowerInvariant()
+                    : to;
                 return entry.Substring(0, entry.Length - from.Length) + replacement;
             }
         }

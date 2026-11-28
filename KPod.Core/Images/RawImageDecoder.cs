@@ -255,11 +255,32 @@ public static class RawImageDecoder
         ".CFG", ".VOX", ".SIT", ".TRN", ".NDX", ".TNL", ".TTX", ".TRK",
         ".MIC", ".JSON", ".CRS", ".DVP", ".GLT", ".PIT", ".LVO", ".LOC",
         ".DMO", ".LOG", ".CMD", ".CAR", ".200", ".400", ".480", ".ANI",
-        ".KLP", ".SET", ".TTY", ".SI2", ".TXV",
+        ".KLP", ".SET", ".TTY", ".SI2", ".TXV", ".VEG", ".WAT",
+        // Community Patch 4: track format version 6 situations, Time Attack ghosts,
+        // tournament seasons and surface mesh materials are all plain text.
+        ".SI3", ".GST", ".TRS", ".SRF",
         // Disabled tracks and trucks keep their original text payload; only the
         // extension changes, so they stay readable in the preview.
-        ".SIX", ".SIY", ".TRX",
+        ".SIX", ".SIY", ".SIZ", ".TRX",
     ];
+
+    /// <summary>
+    /// True when the entry should open in the text viewer. The name decides, except for
+    /// a .VEG: 4x4 Evolution's is text, Community Patch 4's is binary and starts with
+    /// <c>MVEG</c>, so that one goes to the hex dump instead.
+    /// </summary>
+    public static bool IsTextPreview(string name, byte[]? data)
+    {
+        if (!IsTextFile(name))
+        {
+            return false;
+        }
+
+        bool binaryVegetation = name.EndsWith(".VEG", StringComparison.OrdinalIgnoreCase)
+            && data is not null && data.Length >= 4
+            && data[0] == 'M' && data[1] == 'V' && data[2] == 'E' && data[3] == 'G';
+        return !binaryVegetation;
+    }
 
     /// <summary>
     /// The MTM1 default Metal Crusher palette, embedded in the assembly. Falls back

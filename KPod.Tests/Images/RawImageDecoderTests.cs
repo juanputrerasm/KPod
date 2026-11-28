@@ -117,10 +117,34 @@ public class RawImageDecoderTests
         Assert.False(RawImageDecoder.IsTextFile("WALL.RAW"));
         // The CommPatch extensions carry the same text payload their enabled
         // counterparts do, so the preview has to keep reading them.
-        foreach (string name in new[] { "LAGUNA.SI2", "LAGUNA.SIX", "LAGUNA.SIY", "BIGFOOT.TRX", "LAGUNA.TXV" })
+        foreach (string name in new[] { "LAGUNA.SI2", "LAGUNA.SIX", "LAGUNA.SIY", "BIGFOOT.TRX", "LAGUNA.TXV", "A.VEG", "A.WAT" })
         {
             Assert.True(RawImageDecoder.IsTextFile(name), name);
         }
+    }
+
+    [Fact]
+    public void CommunityPatch4TextFormatsOpenAsTextAndTheirSizeIsNeverAnImage()
+    {
+        foreach (string name in new[]
+                 {
+                     @"DATA\TALL.SI3", @"DATA\TALL.SIZ", @"Ghosts\A.GST", @"Tournaments\A.TRN",
+                     @"Tournaments\A.TRS", @"MODELS\A.SRF", @"DATA\A.TXV",
+                 })
+        {
+            Assert.True(RawImageDecoder.IsTextFile(name), name);
+            Assert.True(RawImageDecoder.IsTextPreview(name, System.Text.Encoding.ASCII.GetBytes("MTM2 Series 1.0\n")), name);
+            Assert.False(RawImageDecoder.IsRawImage(name), name);
+        }
+
+        Assert.False(RawImageDecoder.IsTextFile(@"WORLD\DRAG1.CPX"));
+    }
+
+    [Fact]
+    public void ACommunityPatch4BinaryVegIsNotShownAsText()
+    {
+        Assert.False(RawImageDecoder.IsTextPreview(@"WORLD\PEAK.VEG", System.Text.Encoding.ASCII.GetBytes("MVEG\u0001\0")));
+        Assert.True(RawImageDecoder.IsTextPreview(@"DATA\PEAK.VEG", System.Text.Encoding.ASCII.GetBytes("[Tree]\n")));
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using KPod.Core.Compat;
 using KPod.Core.Images;
 using KPod.Core.Models;
 using KPod.Core.Pods;
+using KPod.Core.Tracks;
 
 namespace KPod.Windows.UI;
 
@@ -17,7 +18,8 @@ namespace KPod.Windows.UI;
 ///   <item><term>.act</term><description>256-colour swatch grid</description></item>
 ///   <item><term>.wav</term><description>handed to the audio player instead of a window</description></item>
 ///   <item><term>.bmp, .png, .jpg and friends</term><description>decoded by GDI+</description></item>
-///   <item><term>.txt, .def, .lvl, .sit and friends</term><description>plain text</description></item>
+///   <item><term>.cpx</term><description>Community Patch 4 race rules read out as text: mode, laps, time-out, checkpoint boxes, walls and lead-in courses</description></item>
+///   <item><term>.txt, .def, .lvl, .sit and friends</term><description>plain text; a Community Patch 4 binary .veg goes to the hex dump</description></item>
 ///   <item><term>anything else</term><description>hex dump of the first 4 096 bytes</description></item>
 /// </list>
 /// </summary>
@@ -130,9 +132,15 @@ internal sealed class PreviewForm : Form
             return true;
         }
 
-        if (RawImageDecoder.IsTextFile(entryName))
+        if (entryName.EndsWith(".CPX", StringComparison.OrdinalIgnoreCase) && CpxRaceRules.IsCpx(data))
         {
-            BuildText(data);
+            BuildText(CpxRaceRules.Describe(data));
+            return true;
+        }
+
+        if (RawImageDecoder.IsTextPreview(entryName, data))
+        {
+            BuildText(PodText.Latin1.GetString(data));
             return true;
         }
 
@@ -335,7 +343,7 @@ internal sealed class PreviewForm : Form
         ClientSize = new Size(PaletteGrid.PreferredSide + 24, PaletteGrid.PreferredSide + 48);
     }
 
-    private void BuildText(byte[] data)
+    private void BuildText(string content)
     {
         TextBox text = new()
         {
@@ -345,7 +353,7 @@ internal sealed class PreviewForm : Form
             ScrollBars = ScrollBars.Both,
             WordWrap = false,
             Font = new Font(FontFamily.GenericMonospace, 9.5f),
-            Text = PodText.Latin1.GetString(data).Replace("\r\n", "\n").Replace("\n", "\r\n"),
+            Text = content.Replace("\r\n", "\n").Replace("\n", "\r\n"),
         };
         text.Select(0, 0);
         Controls.Add(text);
