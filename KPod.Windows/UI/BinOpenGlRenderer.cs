@@ -262,7 +262,8 @@ internal sealed unsafe class BinOpenGlRenderer : IDisposable
             interleaved[o] = source.Positions[p]; interleaved[o + 1] = source.Positions[p + 2]; interleaved[o + 2] = -source.Positions[p + 1];
             interleaved[o + 3] = source.Normals[p]; interleaved[o + 4] = source.Normals[p + 2]; interleaved[o + 5] = -source.Normals[p + 1];
             interleaved[o + 6] = SnapUv(source.TextureCoordinates[uv], texture?.Diffuse?.Width);
-            interleaved[o + 7] = SnapUv(source.TextureCoordinates[uv + 1], texture?.Diffuse?.Height);
+            // V is stored flipped (BinModelDecoder): its texel is counted in the image's own rows.
+            interleaved[o + 7] = 1 - SnapUv(1 - source.TextureCoordinates[uv + 1], texture?.Diffuse?.Height);
         }
         uint vao = _gl.GenVertexArray(), vbo = _gl.GenBuffer();
         _gl.BindVertexArray(vao); _gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
@@ -294,8 +295,9 @@ internal sealed unsafe class BinOpenGlRenderer : IDisposable
             _gl.PixelStore(PixelStoreParameter.UnpackAlignment, 4);
             _gl.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba8, (uint)argb.Width, (uint)argb.Height, 0,
                 Silk.NET.OpenGL.PixelFormat.Bgra, PixelType.UnsignedByte, bits.Scan0.ToPointer());
-            _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
-            _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
+            // UVs reach outside the first square (BinModelDecoder UvScale): the game wraps them.
+            _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.Repeat);
+            _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.Repeat);
             SetTextureFilter(id, smooth);
             return id;
         }
@@ -335,12 +337,12 @@ internal sealed unsafe class BinOpenGlRenderer : IDisposable
     }
 
     private static void AddGridVertex(List<float> data, float x, float y, float z) => data.AddRange([x, y, z, 0, 1, 0, 0, 0]);
+    // The centre of the texel a UV falls in. Not clamped: the texture repeats, as it does in the game.
     private static float SnapUv(float value, int? size)
     {
-        float clamped = Math.Max(0, Math.Min(1, value));
-        if (size is null or <= 1) return clamped;
-        float texel = ((float)Math.Floor(clamped * (size.Value - 1)) + 0.5f) / size.Value;
-        return Math.Max(0.5f / size.Value, Math.Min(1 - (0.5f / size.Value), texel));
+        if (float.IsNaN(value) || float.IsInfinity(value)) return 0;
+        if (size is null or <= 1) return value;
+        return ((float)Math.Floor(value * size.Value) + 0.5f) / size.Value;
     }
 
     private uint BuildProgram()
