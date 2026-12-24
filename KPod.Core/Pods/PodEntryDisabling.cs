@@ -4,8 +4,8 @@ namespace KPod.Core.Pods;
 /// CommPatch 26 hides a track or truck from the game by renaming it to an extension
 /// the engine does not recognise, and the engine passes over what it cannot read.
 ///
-/// <para>Nothing is deleted: <c>.TRK</c>, <c>.SIT</c>, <c>.SI2</c> and <c>.SI3</c>
-/// become <c>.TRX</c>, <c>.SIX</c>, <c>.SIY</c> and <c>.SIZ</c>, and renaming them
+/// <para>Nothing is deleted: <c>.TRK</c>, <c>.TR2</c>, <c>.SIT</c>, <c>.SI2</c> and <c>.SI3</c>
+/// become <c>.TRX</c>, <c>.TRY</c>, <c>.SIX</c>, <c>.SIY</c> and <c>.SIZ</c>, and renaming them
 /// back restores the addon exactly as it was. Changing the status of a track pod can trigger the
 /// multiplayer <em>Different Version</em> message, which is why this is a rename
 /// rather than a removal.</para>
@@ -15,6 +15,7 @@ public static class PodEntryDisabling
     private static readonly (string Enabled, string Disabled)[] Pairs =
     [
         (".TRK", ".TRX"),
+        (".TR2", ".TRY"),
         (".SIT", ".SIX"),
         (".SI2", ".SIY"),
         (".SI3", ".SIZ"),

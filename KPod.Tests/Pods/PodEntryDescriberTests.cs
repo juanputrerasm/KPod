@@ -43,6 +43,8 @@ public class PodEntryDescriberTests
     {
         Assert.Equal("Truck definition file", PodEntryDescriber.Describe(@"TRUCKS\BIGFOOT.TRK", 0));
         Assert.Equal("CPR track definition file", PodEntryDescriber.Describe(@"DATA\LAGUNA.TRK", 0));
+        Assert.Equal("Destructible truck definition file (MTM2.2)", PodEntryDescriber.Describe(@"TRUCK\TDESTR21.TR2", 0));
+        Assert.Equal("Destructible truck definition file (MTM2.2, disabled)", PodEntryDescriber.Describe(@"TRUCK\TDESTR21.TRY", 0));
     }
 
     [Fact]

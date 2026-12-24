@@ -91,6 +91,8 @@ public static class PodEntryDescriber
             "trx" => IsDataSubfolderEntry(name)
                 ? "CPR track definition file (disabled)"
                 : "Truck definition file (disabled)",
+            "tr2" => "Destructible truck definition file (MTM2.2)",
+            "try" => "Destructible truck definition file (MTM2.2, disabled)",
             "trn" => IsInFolder(name, "TOURNAMENTS")
                 ? "Tournament series preset (CP4)"
                 : "Tournament definition file",
